@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Contador Alvo</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1e2e">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #1e1e2e; color: #cdd6f4; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .container { width: 100%; max-width: 400px; background-color: #252538; padding: 30px 24px; border-radius: 24px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3); text-align: center; }
+        h1 { font-size: 22px; font-weight: 600; margin-bottom: 24px; color: #f5c2e7; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; font-size: 13px; margin-bottom: 8px; color: #a6adc8; text-transform: uppercase; letter-spacing: 0.5px; }
+        input[type="datetime-local"] { width: 100%; padding: 16px; font-size: 16px; border-radius: 14px; border: 2px solid #313244; background-color: #181825; color: #cdd6f4; outline: none; }
+        input[type="datetime-local"]:focus { border-color: #f5c2e7; }
+        .result-box { margin-top: 32px; padding: 20px; background-color: #181825; border-radius: 16px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid #313244; }
+        .result-label { font-size: 12px; text-transform: uppercase; color: #89b4fa; margin-bottom: 6px; }
+        .result-value { font-size: 36px; font-weight: 700; color: #a6e3a1; }
+        .result-detail { font-size: 14px; color: #a6adc8; margin-top: 4px; }
+        .error-message { color: #f38ba8; font-size: 15px; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tempo Restante</h1>
+        <div class="input-group">
+            <label for="target-date">Selecione a Data e Hora Alvo</label>
+            <input type="datetime-local" id="target-date">
+        </div>
+        <div class="result-box">
+            <div id="result-container">
+                <div class="result-label">Faltam exatamente</div>
+                <div class="result-value" id="hours-output">0.0</div>
+                <div class="result-detail">horas</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const targetInput = document.getElementById('target-date');
+        const resultContainer = document.getElementById('result-container');
+
+        function setTodayDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            targetInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        function calcularDiferenca() {
+            if (!targetInput.value) return;
+            const now = new Date();
+            const targetDate = new Date(targetInput.value);
+            const diffInMs = targetDate - now;
+
+            if (diffInMs <= 0) {
+                resultContainer.innerHTML = '<div class="error-message">A data informada já passou!</div>';
+                return;
+            }
+
+            const diffInHours = (diffInMs / (1000 * 60 * 60)).toFixed(1);
+            resultContainer.innerHTML = `
+                <div class="result-label">Faltam exatamente</div>
+                <div class="result-value">${diffInHours}</div>
+                <div class="result-detail">horas</div>
+            `;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTodayDateTime();
+            calcularDiferenca();
+        });
+
+        targetInput.addEventListener('input', calcularDiferenca);
+        setInterval(calcularDiferenca, 30000); // Atualiza o cálculo a cada 30 segundos
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
